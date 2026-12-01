@@ -22,6 +22,9 @@ import ManageResources from "../pages/admin/ManageResources";
 import ManageUsers from "../pages/admin/ManageUsers";
 import MyProfile from "../pages/student/MyProfile";
 import AIAssistant from "../pages/student/AIAssistant";
+import Community from "../pages/student/Community";
+import CommunityPostDetails from "../pages/student/CommunityPostDetails";
+import CommunityReports from "../pages/student/CommunityReports";
 
 const Placeholder = ({ title }) => <h1>{title}</h1>;
 
@@ -53,6 +56,18 @@ const AppRoutes = () => (
 
                 <Route path="ai" element={<AIAssistant />} />
 
+                <Route path="/student/community" element={<Community />} />
+
+                <Route
+                    path="/student/community/:id"
+                    element={<CommunityPostDetails />}
+                />
+
+                <Route
+                    path="/student/community/reports"
+                    element={<CommunityReports />}
+                />
+
                 <Route path="profile" element={<MyProfile />} />
             </Route>
         </Route>
@@ -60,15 +75,9 @@ const AppRoutes = () => (
         {/* Admin routes */}
         <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
             <Route path="/admin" element={<AdminLayout />}>
-                <Route
-                    path="dashboard"
-                    element={<AdminDashboard />}
-                />
+                <Route path="dashboard" element={<AdminDashboard />} />
 
-                <Route
-                    path="resources"
-                    element={<ManageResources/>}
-                />
+                <Route path="resources" element={<ManageResources />} />
 
                 <Route path="users" element={<ManageUsers />} />
             </Route>

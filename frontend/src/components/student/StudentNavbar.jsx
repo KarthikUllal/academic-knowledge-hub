@@ -11,6 +11,7 @@ import {
     LogOut,
     Menu,
     X,
+    MessageSquare,
 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext";
@@ -43,6 +44,11 @@ const StudentNavbar = () => {
             name: "AI Assistant",
             path: "/student/ai",
             icon: Bot,
+        },
+         {
+            name: "Community",
+            path: "/student/community",
+            icon: MessageSquare,
         },
     ];
 
@@ -86,6 +92,7 @@ const StudentNavbar = () => {
             icon: <Upload size={17} />,
             onClick: () => navigate("/student/my-uploads"),
         },
+       
     ];
 
     // Get student initials
