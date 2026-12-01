@@ -20,6 +20,11 @@ const conversationSchema = new mongoose.Schema(
       default: "New Conversation",
       trim: true,
     },
+    resourceId: {
+      type: String,
+      default: null,
+      trim: true,
+    },
   },
   {
     timestamps: true,

@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import {
     ArrowLeft,
     FileText,
@@ -13,6 +13,7 @@ import {
     User,
     RefreshCw,
     Image,
+    Sparkles,
 } from "lucide-react";
 
 import {
@@ -31,6 +32,7 @@ import getFileTypeLabel from "../../utils/getFileTypeLabel";
 
 const ResourceDetails = () => {
     const { id } = useParams();
+    const navigate = useNavigate();
 
     const [resource, setResource] = useState(null);
 
@@ -92,6 +94,16 @@ const ResourceDetails = () => {
         "image/webp",
     ].includes(resource?.fileType);
 
+    // Open AI Assistant for this resource
+    const handleAskAI = () => {
+        navigate("/student/ai", {
+            state: {
+                resourceId: resource._id,
+                resourceTitle: resource.title,
+            },
+        });
+    };
+
     // Load resource preview
     const handlePreview = async () => {
         try {
@@ -129,7 +141,6 @@ const ResourceDetails = () => {
     };
 
     // Download resource
-
     const handleDownload = async () => {
         try {
             setDownloading(true);
@@ -172,7 +183,6 @@ const ResourceDetails = () => {
             setDownloading(false);
         }
     };
-
 
     // Loading state
     if (loading) {
@@ -275,6 +285,14 @@ const ResourceDetails = () => {
 
                     {/* Action buttons */}
                     <div className="flex flex-wrap gap-3">
+
+                        <Button
+                            variant="outline"
+                            onClick={handleAskAI}
+                        >
+                            <Sparkles size={17} />
+                            Ask AI
+                        </Button>
 
                         <Button
                             variant="outline"

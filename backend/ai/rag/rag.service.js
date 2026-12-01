@@ -35,11 +35,13 @@ const {
 const MAX_CONTEXT_CHUNKS = 5;
 
 // Execute the complete RAG question-answering pipeline
+
 const askQuestion = async ({
     question,
     userId,
     conversationId,
     filters = {},
+    resourceId = null,
 }) => {
     try {
         // Validate the question
@@ -57,7 +59,8 @@ const askQuestion = async ({
         const conversation = await getOrCreateConversation(
             userId,
             conversationId,
-            trimmedQuestion
+            trimmedQuestion,
+            resourceId
         );
 
         const currentConversationId = conversation._id;
@@ -82,10 +85,18 @@ const askQuestion = async ({
 
         console.log("\nStandalone Question:", standaloneQuestion);
 
+        // Apply the conversation's saved resource context
+        const effectiveFilters = {
+            ...filters,
+            ...(conversation.resourceId && {
+                resourceId: conversation.resourceId,
+            }),
+        };
+
         // Retrieve and rerank relevant academic chunks
         const selectedChunks = await retrieveRelevantChunks(
             standaloneQuestion,
-            filters
+            effectiveFilters
         );
 
         // Select the most relevant chunks for answer generation
@@ -170,6 +181,7 @@ const askQuestion = async ({
         throw error;
     }
 };
+
 
 module.exports = {
     askQuestion,

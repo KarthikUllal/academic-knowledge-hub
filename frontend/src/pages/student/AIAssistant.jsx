@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import {
     Bot,
     Plus,
@@ -27,8 +28,14 @@ import Loader from "../../components/common/Loader";
 import MarkdownRenderer from "../../components/common/MarkdownRenderer";
 
 const AIAssistant = () => {
+    const location = useLocation();
+
     const [conversations, setConversations] = useState([]);
     const [activeConversationId, setActiveConversationId] = useState(null);
+    const [activeResourceId, setActiveResourceId] = useState(
+        location.state?.resourceId || null
+    );
+
     const [messages, setMessages] = useState([]);
     const [question, setQuestion] = useState("");
 
@@ -40,7 +47,6 @@ const AIAssistant = () => {
     const [error, setError] = useState("");
 
     const messagesEndRef = useRef(null);
-    const textareaRef = useRef(null);
 
     useEffect(() => {
         fetchConversations();
@@ -71,14 +77,17 @@ const AIAssistant = () => {
         }
     };
 
+    // Start a new conversation without the previous resource context
     const handleNewChat = () => {
         setActiveConversationId(null);
+        setActiveResourceId(null);
         setMessages([]);
         setQuestion("");
         setError("");
         setIsSidebarOpen(false);
     };
 
+    // Load an existing conversation and restore its resource context
     const handleSelectConversation = async (conversationId) => {
         if (conversationId === activeConversationId) {
             setIsSidebarOpen(false);
@@ -86,7 +95,12 @@ const AIAssistant = () => {
         }
 
         try {
+            const selectedConversation = conversations.find(
+                (conversation) => conversation._id === conversationId
+            );
+
             setActiveConversationId(conversationId);
+            setActiveResourceId(selectedConversation?.resourceId || null);
             setMessages([]);
             setError("");
             setIsLoadingMessages(true);
@@ -134,6 +148,7 @@ const AIAssistant = () => {
         }
     };
 
+    // Send a question with the resource context when creating a new conversation
     const handleSendMessage = async (event) => {
         event.preventDefault();
 
@@ -154,12 +169,17 @@ const AIAssistant = () => {
         try {
             const response = await askAIQuestion({
                 question: trimmedQuestion,
+
+                ...(!activeConversationId && activeResourceId && {
+                    resourceId: activeResourceId,
+                }),
+
                 ...(activeConversationId && {
                     conversationId: activeConversationId,
                 }),
             });
 
-            const data = response.data;
+            const data = response.data.data;
 
             setActiveConversationId(data.conversationId);
 
@@ -218,10 +238,7 @@ const AIAssistant = () => {
                             className="rounded-lg border border-border bg-background p-3"
                         >
                             <div className="flex items-start gap-2">
-                                <FileText
-                                    size={17}
-                                    className="mt-0.5 shrink-0 text-primary"
-                                />
+                                <FileText size={17} className="mt-0.5 shrink-0 text-primary" />
 
                                 <div className="min-w-0">
                                     <p className="text-sm font-medium text-text-primary">
@@ -235,13 +252,9 @@ const AIAssistant = () => {
                                     )}
 
                                     <div className="mt-2 flex flex-wrap gap-2 text-xs text-text-secondary">
-                                        {source.category && (
-                                            <span>{source.category}</span>
-                                        )}
+                                        {source.category && <span>{source.category}</span>}
 
-                                        {source.course && (
-                                            <span>• {source.course}</span>
-                                        )}
+                                        {source.course && <span>• {source.course}</span>}
 
                                         {source.semester && (
                                             <span>• Semester {source.semester}</span>
@@ -275,18 +288,16 @@ const AIAssistant = () => {
 
     return (
         <div className="flex h-[calc(100vh-9rem)] min-h-[550px] overflow-hidden rounded-xl border border-border bg-surface">
-
             {/* Conversation Sidebar */}
             <aside
-                className={`${isSidebarOpen ? "flex" : "hidden"
-                    } absolute inset-0 z-30 w-full flex-col border-r border-border bg-surface md:relative md:flex md:w-72 md:shrink-0`}
+                className={`${
+                    isSidebarOpen ? "flex" : "hidden"
+                } absolute inset-0 z-30 w-full flex-col border-r border-border bg-surface md:relative md:flex md:w-72 md:shrink-0`}
             >
                 <div className="flex items-center justify-between border-b border-border p-4">
                     <div className="flex items-center gap-2">
                         <Bot size={22} className="text-primary" />
-                        <h2 className="font-semibold text-text-primary">
-                            AI Assistant
-                        </h2>
+                        <h2 className="font-semibold text-text-primary">AI Assistant</h2>
                     </div>
 
                     <button
@@ -300,10 +311,7 @@ const AIAssistant = () => {
                 </div>
 
                 <div className="p-3">
-                    <Button
-                        onClick={handleNewChat}
-                        className="w-full"
-                    >
+                    <Button onClick={handleNewChat} className="w-full">
                         <Plus size={17} />
                         New Chat
                     </Button>
@@ -327,16 +335,15 @@ const AIAssistant = () => {
                             {conversations.map((conversation) => (
                                 <div
                                     key={conversation._id}
-                                    className={`group flex items-center gap-1 rounded-lg transition-colors ${activeConversationId === conversation._id
-                                        ? "bg-primary-soft"
-                                        : "hover:bg-background"
-                                        }`}
+                                    className={`group flex items-center gap-1 rounded-lg transition-colors ${
+                                        activeConversationId === conversation._id
+                                            ? "bg-primary-soft"
+                                            : "hover:bg-background"
+                                    }`}
                                 >
                                     <button
                                         type="button"
-                                        onClick={() =>
-                                            handleSelectConversation(conversation._id)
-                                        }
+                                        onClick={() => handleSelectConversation(conversation._id)}
                                         className="min-w-0 flex-1 px-3 py-3 text-left"
                                     >
                                         <div className="flex items-center gap-2">
@@ -357,9 +364,7 @@ const AIAssistant = () => {
 
                                     <button
                                         type="button"
-                                        onClick={() =>
-                                            handleDeleteConversation(conversation._id)
-                                        }
+                                        onClick={() => handleDeleteConversation(conversation._id)}
                                         className="mr-2 rounded-md p-2 text-text-secondary opacity-100 transition-colors hover:bg-red-50 hover:text-error md:opacity-0 md:group-hover:opacity-100"
                                         aria-label="Delete conversation"
                                         title="Delete conversation"
@@ -375,7 +380,6 @@ const AIAssistant = () => {
 
             {/* Chat Area */}
             <section className="flex min-w-0 flex-1 flex-col">
-
                 {/* Chat Header */}
                 <header className="flex items-center gap-3 border-b border-border px-4 py-3 sm:px-6">
                     <button
@@ -418,8 +422,8 @@ const AIAssistant = () => {
                             </h2>
 
                             <p className="mt-2 max-w-md text-sm text-text-secondary">
-                                Ask questions and get answers based on the academic
-                                resources available in Academic Hub.
+                                Ask questions and get answers based on the academic resources
+                                available in Academic Hub.
                             </p>
 
                             <div className="mt-6 grid w-full max-w-lg gap-3 sm:grid-cols-2">
@@ -445,16 +449,18 @@ const AIAssistant = () => {
                             {messages.map((message, index) => (
                                 <div
                                     key={message._id || index}
-                                    className={`flex gap-3 ${message.role === "user"
-                                        ? "flex-row-reverse"
-                                        : "flex-row"
-                                        }`}
+                                    className={`flex gap-3 ${
+                                        message.role === "user"
+                                            ? "flex-row-reverse"
+                                            : "flex-row"
+                                    }`}
                                 >
                                     <div
-                                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${message.role === "user"
-                                            ? "bg-primary text-white"
-                                            : "bg-primary-soft text-primary"
-                                            }`}
+                                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+                                            message.role === "user"
+                                                ? "bg-primary text-white"
+                                                : "bg-primary-soft text-primary"
+                                        }`}
                                     >
                                         {message.role === "user" ? (
                                             <User size={17} />
@@ -464,10 +470,11 @@ const AIAssistant = () => {
                                     </div>
 
                                     <div
-                                        className={`min-w-0 max-w-[88%] rounded-xl px-4 py-3 sm:max-w-[85%] ${message.role === "user"
-                                            ? "bg-primary text-white"
-                                            : "border border-border bg-surface text-text-primary"
-                                            }`}
+                                        className={`min-w-0 max-w-[88%] rounded-xl px-4 py-3 sm:max-w-[85%] ${
+                                            message.role === "user"
+                                                ? "bg-primary text-white"
+                                                : "border border-border bg-surface text-text-primary"
+                                        }`}
                                     >
                                         {message.role === "assistant" ? (
                                             <MarkdownRenderer content={message.content} />
@@ -519,7 +526,6 @@ const AIAssistant = () => {
                                 name="question"
                                 value={question}
                                 onChange={(event) => setQuestion(event.target.value)}
-
                                 placeholder="Ask your academic question..."
                                 rows={2}
                                 disabled={isSending || isLoadingMessages}
@@ -538,7 +544,8 @@ const AIAssistant = () => {
                     </form>
 
                     <p className="mt-2 text-center text-xs text-text-secondary">
-                        AI-generated answers may not always be accurate. Verify important information with the original resources.
+                        AI-generated answers may not always be accurate. Verify important
+                        information with the original resources.
                     </p>
                 </div>
             </section>

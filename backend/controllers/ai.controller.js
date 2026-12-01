@@ -18,27 +18,32 @@ const {
 // Ask a question to the AI assistant
 const askAIQuestion = async (req, res) => {
     try {
-        const { question, conversationId, filters = {} } = req.body;
+        const {
+            question,
+            conversationId,
+            filters = {},
+            resourceId = null,
+        } = req.body;
 
         const result = await askQuestion({
             question,
             userId: req.user.userId,
             conversationId,
             filters,
+            resourceId,
         });
 
-        res.status(200).json({
+        return res.status(200).json({
+            success: true,
             message: "AI response generated successfully",
-            ...result,
+            data: result,
         });
-
     } catch (error) {
-        console.error("AI question error:", error);
+        console.error("Ask AI Error:", error);
 
-        res.status(error.statusCode || 500).json({
-            message: error.statusCode
-                ? error.message
-                : "Failed to generate AI response",
+        return res.status(500).json({
+            success: false,
+            message: error.message || "Failed to generate AI response",
         });
     }
 };
