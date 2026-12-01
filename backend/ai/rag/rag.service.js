@@ -26,7 +26,8 @@ const {
     contextualizeQuestion,
 } = require("./history.service");
 
-const { enrichSources,
+const {
+    enrichSources,
     groupSourcesByResource,
 } = require("./source.service");
 
@@ -66,10 +67,6 @@ const askQuestion = async ({
             currentConversationId
         );
 
-        // Debug conversation history
-        console.log("\nChat History:");
-        console.log(JSON.stringify(chatHistory, null, 2));
-
         // Save the student's current question
         await Message.create({
             conversation: currentConversationId,
@@ -83,7 +80,6 @@ const askQuestion = async ({
             chatHistory
         );
 
-        // Debug contextualized question
         console.log("\nStandalone Question:", standaloneQuestion);
 
         // Retrieve and rerank relevant academic chunks
@@ -98,38 +94,36 @@ const askQuestion = async ({
             MAX_CONTEXT_CHUNKS
         );
 
-        // Debug retrieved academic chunks
         console.log("\nRetrieved Chunks:");
 
         contextChunks.forEach((item, index) => {
             console.log(`\nSource ${index + 1}:`);
             console.log("Title:", item.metadata?.title);
+            console.log("Score:", item.relevanceScore);
             console.log("Content:", item.document);
         });
 
-        let answer;
+        // Prepare academic context when relevant chunks are available
+        const context =
+            contextChunks.length > 0
+                ? buildContext(contextChunks)
+                : "";
+
+        // Generate an answer using conversation history and available context
+        const promptValue = await answerPrompt.invoke({
+            chat_history: convertToLangChainMessages(chatHistory),
+            context,
+            question: trimmedQuestion,
+        });
+
+        const messages = formatMessages(promptValue);
+
+        const answer = await generateAnswer(messages);
+
         let sources = [];
 
-        // Handle cases where no relevant academic chunks are found
-        if (contextChunks.length === 0) {
-            answer =
-                "I could not find enough relevant information in the available academic documents to answer your question.";
-        } else {
-            // Prepare academic context from retrieved chunks
-            const context = buildContext(contextChunks);
-
-            // Generate the answer using conversation history and academic context
-            const promptValue = await answerPrompt.invoke({
-                chat_history: convertToLangChainMessages(chatHistory),
-                context,
-                question: trimmedQuestion,
-            });
-
-            const messages = formatMessages(promptValue);
-
-            answer = await generateAnswer(messages);
-
-            // Prepare source details for the response and message history
+        // Prepare sources only when relevant academic chunks are available
+        if (contextChunks.length > 0) {
             sources = contextChunks.map((item, index) => {
                 const metadata = item.metadata || {};
 

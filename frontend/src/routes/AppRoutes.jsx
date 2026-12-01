@@ -21,6 +21,7 @@ import AdminDashboard from "../pages/admin/AdminDashboard";
 import ManageResources from "../pages/admin/ManageResources";
 import ManageUsers from "../pages/admin/ManageUsers";
 import MyProfile from "../pages/student/MyProfile";
+import AIAssistant from "../pages/student/AIAssistant";
 
 const Placeholder = ({ title }) => <h1>{title}</h1>;
 
@@ -50,7 +51,7 @@ const AppRoutes = () => (
 
                 <Route path="my-uploads" element={<MyUploads />} />
 
-                <Route path="ai" element={<Placeholder title="AI Assistant" />} />
+                <Route path="ai" element={<AIAssistant />} />
 
                 <Route path="profile" element={<MyProfile />} />
             </Route>

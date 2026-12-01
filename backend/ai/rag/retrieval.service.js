@@ -12,6 +12,9 @@ const {
     rerankDocuments,
 } = require("../reranking/reranking.service");
 
+// Configure the minimum relevance score for academic chunks
+const MIN_RELEVANCE_SCORE = -3.2;
+
 // Build optional metadata filters for ChromaDB search
 const buildSearchFilter = ({ college, resourceId } = {}) => {
     const conditions = [];
@@ -30,7 +33,7 @@ const buildSearchFilter = ({ college, resourceId } = {}) => {
     return { $and: conditions };
 };
 
-// Retrieve and rerank the most relevant academic chunks
+// Retrieve and rerank relevant academic chunks
 const retrieveRelevantChunks = async (
     question,
     filters = {},
@@ -51,9 +54,29 @@ const retrieveRelevantChunks = async (
         return [];
     }
 
-    const rerankedResults = await rerankDocuments(question, retrievedResults);
+    // Rerank retrieved chunks according to query relevance
+    const rerankedResults = await rerankDocuments(
+        question,
+        retrievedResults
+    );
 
-    return rerankedResults.slice(0, resultLimit);
+    // Keep only chunks that meet the minimum relevance score
+    const relevantResults = rerankedResults.filter(
+        (item) =>
+            typeof item.relevanceScore === "number" &&
+            item.relevanceScore >= MIN_RELEVANCE_SCORE
+    );
+
+    console.log(
+        "\nRelevant Academic Chunks:",
+        relevantResults.map((item) => ({
+            resourceId: item.metadata?.resourceId,
+            title: item.metadata?.title,
+            relevanceScore: item.relevanceScore,
+        }))
+    );
+
+    return relevantResults.slice(0, resultLimit);
 };
 
 module.exports = {
