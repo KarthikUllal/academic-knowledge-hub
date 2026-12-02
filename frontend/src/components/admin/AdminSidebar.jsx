@@ -6,7 +6,8 @@ import {
     Users,
     LogOut,
     GraduationCap,
-    X
+    X,
+    Flag
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -33,6 +34,11 @@ const AdminSidebar = ({ isOpen, onClose }) => {
             name: "Manage Users",
             path: "/admin/users",
             icon: Users
+        },
+        {
+            name: "Manage Reports",
+            path: "/admin/reports",
+            icon: Flag
         }
     ];
 

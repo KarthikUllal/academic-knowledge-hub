@@ -68,3 +68,24 @@ export const updateStudentStatus = (id, isActive) => {
 export const deleteStudent = (id) => {
     return api.delete(`/admin/users/${id}`);
 };
+
+
+
+// Community Reports Management
+
+// Get all community reports
+export const getAllReports = (params = {}) => {
+    return api.get("/admin/reports", {
+        params
+    });
+};
+
+// Get a single report by ID
+export const getReportById = (id) => {
+    return api.get(`/admin/reports/${id}`);
+};
+
+// Review a report
+export const reviewReport = (id, data) => {
+    return api.patch(`/admin/reports/${id}/review`, data);
+};

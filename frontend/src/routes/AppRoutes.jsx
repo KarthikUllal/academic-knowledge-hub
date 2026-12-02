@@ -25,8 +25,9 @@ import AIAssistant from "../pages/student/AIAssistant";
 import Community from "../pages/student/Community";
 import CommunityPostDetails from "../pages/student/CommunityPostDetails";
 import CommunityReports from "../pages/student/CommunityReports";
+import ManageReports from "../pages/admin/ManageReports";
 
-const Placeholder = ({ title }) => <h1>{title}</h1>;
+// const Placeholder = ({ title }) => <h1>{title}</h1>;
 
 const AppRoutes = () => (
     <Routes>
@@ -80,6 +81,8 @@ const AppRoutes = () => (
                 <Route path="resources" element={<ManageResources />} />
 
                 <Route path="users" element={<ManageUsers />} />
+
+                <Route path="reports" element={<ManageReports />} />
             </Route>
         </Route>
 
